@@ -22,7 +22,7 @@ https://…
 
 ## Team
 - Builder – [VAINIUS]
-- Product lead – [MARTIS]
+- Product lead – [MARTINS]
 - Researcher – [MĖJA]
 - Tester and video lead – [MYROSLAVA]
 
