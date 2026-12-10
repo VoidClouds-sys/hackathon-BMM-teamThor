@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSCreative</title>
+<meta name="claude:search" content="PSCreative is an AI business and marketing assistant for beginners and small businesses. You fill in a business brief and it generates a 4 P's and 4 C's marketing mix, a SWOT analysis, an example ad, three ad scripts, recommended design and publishing tools, and launch tips. It looks like a clean creative-agency workspace with a form on one side and tabbed results on the other, like a marketing plan generator or strategy canvas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident creative studio, friendly to beginners
+   IDEA: an agency's creative brief sheet that turns into a campaign board
+   PICTURE: the working tool itself: brief on the left, campaign board on the right, a mock social ad as the hero result
+   COLOUR and TYPE: white + cobalt band, coral accent, pale periwinkle panels; Syne display, Inter body
+   LAYOUT: cobalt masthead, two columns (brief | tabbed board), stacking below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f1c);--ink:light-dark(#15151c,#f0f0f6);--muted:light-dark(#575a72,#a9abc4);--brand:light-dark(#2f34e8,#7d82ff);--band:light-dark(#2f34e8,#1b1e6e);--acc:#ff5b3a;--panel:light-dark(#eef0ff,#191b33);--line:light-dark(#d9dcf2,#2d3052);--card:light-dark(#ffffff,#141629)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}
+.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{width:44px;height:44px;border-radius:12px;background:#fff;color:#2f34e8;display:grid;place-items:center;font:800 18px Syne,sans-serif;position:relative}
+.mark::after{content:"";position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:var(--acc)}
+.logo{font:800 24px Syne,sans-serif;letter-spacing:-.01em}
+.tag{opacity:.85;font-size:15px;margin-inline-start:auto}
+@media(max-width:600px){.tag{margin:0;width:100%}}
+</style>
+<header class="top"><div class="in">
+  <div class="mark" aria-hidden="true">PS</div>
+  <div class="logo">PSCreative</div>
+  <div class="tag">Business strategy meets creative advertising</div>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 56px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.brief{background:var(--panel);border-radius:18px;padding:22px}
+@media(min-width:901px){.brief{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.brief h2{font-size:24px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-weight:600}
+.btn:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 17px Syne,sans-serif;margin-top:6px}
+.go:disabled{opacity:.6;cursor:wait}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--brand);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+fieldset{border:0;padding:0;margin:0}
+.status{font-size:14px;margin:10px 0 0;min-height:1.5em;color:var(--muted)}
+.status.err{color:var(--acc)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<main class="wrap">
+<form class="brief" id="brief" autocomplete="off">
+  <h2>Your business brief</h2>
+  <p class="note" id="briefNote">An example business is loaded so you can see how it works. Edit any field or start fresh.</p>
+  <div class="row">
+    <button type="button" class="btn" id="loadEx">Load example business</button>
+    <button type="button" class="btn" id="clear">Clear all</button>
+  </div>
+  <fieldset>
+    <label for="f-name">Business name</label><input id="f-name" name="name" required>
+    <div class="two">
+      <div><label for="f-industry">Industry</label><input id="f-industry" name="industry"></div>
+      <div><label for="f-location">Location / market</label><input id="f-location" name="location"></div>
+    </div>
+    <label for="f-desc">Description and characteristics</label><textarea id="f-desc" name="desc"></textarea>
+    <label for="f-products">Products or services</label><textarea id="f-products" name="products"></textarea>
+    <label for="f-price">Price range</label><input id="f-price" name="price">
+    <label for="f-audience">Target audience</label><textarea id="f-audience" name="audience"></textarea>
+    <label for="f-usp">Unique selling points</label><textarea id="f-usp" name="usp"></textarea>
+    <label for="f-comp">Competitors <small>(optional)</small></label><input id="f-comp" name="comp">
+    <div class="two">
+      <div><label for="f-budget">Monthly budget</label><input id="f-budget" name="budget"></div>
+      <div><label for="f-goal">Main goal</label><input id="f-goal" name="goal"></div>
+    </div>
+    <label for="f-other">Other details <small>(optional)</small></label><textarea id="f-other" name="other"></textarea>
+  </fieldset>
+  <button type="submit" class="go" id="go">Generate strategy &amp; ads</button>
+  <p class="status" id="status" role="status"></p>
+</form>
+
+<style>
+.board{display:grid;gap:18px}
+.bhead h1{font-size:clamp(30px,4vw,46px)}
+.bhead p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.stale{display:none;margin-top:10px;font-size:14px;background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px;padding:8px 12px}
+.stale.on{display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;border-bottom:1.5px solid var(--line);padding-bottom:0}
+.tabs button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border:0;background:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+.sec{font-size:22px;margin:22px 0 4px}
+.sec:first-child{margin-top:4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h3{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card p{margin:0}
+.ltr{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;font:800 16px Syne,sans-serif}
+.c .ltr{background:var(--acc)}
+.swot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.swot{grid-template-columns:minmax(0,1fr)}}
+.q{border-radius:16px;padding:16px 18px}
+.q h3{font-size:19px;margin-bottom:6px}
+.q ul{margin:0;padding-inline-start:20px}.q li{margin:4px 0}
+.qs{background:light-dark(#e3f4ea,#13291e)}.qw{background:light-dark(#fdeee9,#33190f)}
+.qo{background:var(--panel)}.qt{background:light-dark(#f2f2f5,#1d1d26)}
+.swot small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+</style>
+<section class="board" aria-label="Results">
+  <div class="bhead">
+    <h1 id="outName">Grūdas Coffee Roasters</h1>
+    <p id="outLine"></p>
+    <div class="stale" id="stale">You changed the brief. Press <b>Generate strategy &amp; ads</b> to refresh these results.</div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" id="t-mix" aria-controls="p-mix" aria-selected="true">Marketing mix</button>
+    <button role="tab" id="t-swot" aria-controls="p-swot" aria-selected="false">SWOT</button>
+    <button role="tab" id="t-ads" aria-controls="p-ads" aria-selected="false">Ads &amp; scripts</button>
+    <button role="tab" id="t-tips" aria-controls="p-tips" aria-selected="false">Launch plan</button>
+  </div>
+  <div class="pane on" id="p-mix" role="tabpanel" aria-labelledby="t-mix"></div>
+  <div class="pane" id="p-swot" role="tabpanel" aria-labelledby="t-swot"></div>
+  <div class="pane" id="p-ads" role="tabpanel" aria-labelledby="t-ads"></div>
+  <div class="pane" id="p-tips" role="tabpanel" aria-labelledby="t-tips"></div>
+</section>
+</main>
+
+<style>
+.adwrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.adwrap{grid-template-columns:minmax(0,1fr)}}
+.ad{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(20,20,60,.5)}
+.adh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.adh i{width:28px;height:28px;border-radius:50%;background:var(--brand);display:block}
+.adh span{color:var(--muted);font-weight:400;font-size:13px}
+.adv{aspect-ratio:1;background:radial-gradient(circle at 75% 25%,#ff8a6b 0 18%,transparent 19%),linear-gradient(150deg,#2f34e8,#1a1c8a 70%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;position:relative}
+.adv::before{content:"";position:absolute;left:22px;top:22px;width:60px;height:6px;border-radius:3px;background:var(--acc)}
+.adv b{font:800 clamp(22px,3.2vw,30px)/1.08 Syne,sans-serif;text-wrap:balance}
+.adb{padding:12px 14px 16px;font-size:15px}
+.adb p{margin:0 0 10px}
+.cta{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:10px;padding:10px;font-weight:700}
+.dl dt{font-weight:600;font-size:14px;color:var(--muted);margin-top:10px}
+.dl dd{margin:2px 0 0}
+.script{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.shead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fmt{background:var(--panel);color:var(--brand);font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+.shead h3{font-size:18px}
+.copy{margin-inline-start:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:14px}
+.script pre{white-space:pre-wrap;font:15px/1.6 Inter,sans-serif;margin:0}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{padding:9px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl b{display:block}
+.tl span{color:var(--muted);font-size:15px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.steps li::before{content:"";width:22px;height:22px;border-radius:7px;border:2px solid var(--acc);margin-top:2px}
+.steps b{display:block}
+.sample{font-size:13px;color:var(--muted);margin:14px 0 0}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=['name','industry','location','desc','products','price','audience','usp','comp','budget','goal','other'];
+const EX={name:'Grūdas Coffee Roasters',industry:'Specialty coffee',location:'Vilnius, Lithuania',
+desc:'Small-batch coffee roastery founded by two baristas. Roasts beans every week, runs a 20-seat café in Užupis that doubles as a tasting room, and sells beans online with delivery across Lithuania.',
+products:'Single-origin beans (250 g), house espresso blend, monthly bean subscription, café drinks and pastries, home-brewing workshops.',
+price:'€12–16 per 250 g bag; subscription €24/month (2 bags); workshop €35',
+audience:'Coffee-curious 20–35 year olds in Vilnius: students, young professionals and remote workers who brew at home.',
+usp:'Beans reach customers within 7 days of roasting; roast date on every bag; free brew-guide QR code; a local roastery you can visit.',
+comp:'Supermarket coffee brands, larger local roasteries, international online shops',
+budget:'€500',goal:'150 active subscribers in 6 months',other:'Instagram account with 900 followers; no paid ads yet.'};
+const EXOUT={
+fourP:{product:'Freshly roasted single-origin beans and a house blend in 250 g bags with the roast date printed, plus a monthly subscription and hands-on brewing workshops. The café works as a tasting room, so people can try a coffee before they buy the bag.',
+price:'Premium but reachable: €12–16 a bag sits above supermarket coffee and below imported specialty brands once shipping is added. The €24 two-bag subscription gives a built-in discount and predictable monthly revenue.',
+place:'The Užupis café, an own online shop delivering to parcel lockers across Lithuania, and a few partner cafés, coworking spaces or offices that stock the house blend.',
+promotion:'Instagram and TikTok content that shows the roasting process and the people behind it, workshops as a gateway to subscriptions, and referral codes that give both friends a free bag.'},
+fourC:{customer:'People who want better coffee at home but feel unsure where to start. They care about freshness, a story and learning something, more than about the lowest price.',
+cost:'Besides the price, customers weigh the effort of choosing beans and the risk of wasting money on a bag they dislike. Tasting at the café and a subscription they can pause at any time lower both.',
+convenience:'Order online in under a minute, collect from a parcel locker or the café, and skip or pause the subscription with one click.',
+communication:'Two-way and educational: brewing tips, roast-day stories, polls on the next origin to roast, and quick, personal replies to messages.'},
+swot:{strengths:['Freshness is easy to prove with the roast date on every bag','A roastery people can visit builds trust','Founders’ barista skills power workshops and content','Subscriptions bring recurring revenue'],
+weaknesses:['Low brand awareness as a new, small brand','A €500 monthly budget limits paid reach','Pricier than supermarket coffee','Production depends on two founders'],
+opportunities:['Growing interest in home brewing among young people','Coffee supply deals with offices and coworking spaces','Holiday and corporate gift boxes','Collaborations with local bakeries and creators'],
+threats:['Volatile green-coffee prices squeeze margins','Larger roasteries with bigger marketing budgets','Cheap supermarket and discount alternatives','Shoppers cutting non-essential spending']},
+exampleAd:{platform:'Instagram feed ad',headline:'Roasted Tuesday. In your cup by Friday.',body:'Most coffee waits on a shelf for months. Ours leaves our Vilnius roaster within days, with the roast date on every bag. Try your first subscription month for €19.',cta:'Start my subscription',visual:'Close-up of a bag with a hand-stamped roast date beside a V60 pour-over, steam rising, warm morning light on a windowsill in Užupis.'},
+scripts:[
+{format:'Short-form video · 20 s',title:'“When was yours roasted?”',script:'[0–3 s] HOOK: Close-up of a supermarket bag’s “best before” date.\nVO: “This coffee was roasted… maybe last year?”\n[3–8 s] Beans tumble out of the roaster.\nVO: “Ours was roasted this week, in Vilnius.”\n[8–15 s] Founder pours a V60 and takes a sip. Text on screen: “Roast date on every bag.”\n[15–20 s] Bag drops into a parcel locker.\nVO: “Fresh beans, delivered. First month €19, link in bio.”'},
+{format:'Social post · carousel',title:'3 signs your coffee is stale',script:'Slide 1: 3 signs your coffee is stale\nSlide 2: There’s no roast date on the bag.\nSlide 3: It smells of… nothing.\nSlide 4: No crema, flat taste.\nSlide 5: The fix: beans roasted weekly in Užupis. Subscribe from €24/month.\n\nCaption: Save this for your next coffee run. Which sign got you? Tag a friend who still buys supermarket beans.'},
+{format:'Radio / audio ad · 30 s',title:'Better Mondays',script:'SFX: Alarm clock, a kettle clicks on.\nVOICE (tired): “Monday. Again.”\nSFX: Beans pouring, grinder whirring.\nNARRATOR (warm): “Make it a better Monday. Grūdas Coffee Roasters roasts every week in Vilnius and delivers to your parcel locker, with the roast date on every bag. Visit our café in Užupis or subscribe on our website.”\nNARRATOR: “Grūdas. Fresh is the whole point.”'}],
+createTools:[{name:'Canva',use:'Feed posts, carousels and story templates in minutes'},{name:'CapCut',use:'Edit short videos with auto-captions and trending formats'},{name:'Adobe Express',use:'Quick animated graphics and resizing for each platform'},{name:'Figma',use:'Custom brand assets and consistent ad layouts'}],
+publishPlatforms:[{name:'Instagram & Facebook (Meta Ads Manager)',use:'Boost the best posts to people within a few km of the café'},{name:'TikTok',use:'Organic roasting videos; Spark Ads on the ones that already perform'},{name:'Google Business Profile',use:'Show up on Maps for “coffee near me” and collect reviews'},{name:'Email newsletter (Brevo or Mailchimp)',use:'Turn café visitors and workshop guests into subscribers'}],
+tips:[{title:'Focus the budget on one or two channels',detail:'Put most of the €500 into Instagram and TikTok, where the audience already is. Run 2–3 ad versions side by side for a week, then move the money to the winner.'},
+{title:'Track one number: cost per new subscriber',detail:'Use a separate discount code per channel so you can see which one actually brings subscriptions, not just likes.'},
+{title:'Film everything on roast day',detail:'Batch-record 5–6 short clips each roast day; that is enough for three posts and daily stories for the week.'},
+{title:'Turn the café into a funnel',detail:'Put a QR code on cups and receipts that leads to the first-month subscription offer.'},
+{title:'Launch a “give a bag, get a bag” referral',detail:'Happy subscribers are the cheapest advertising; reward both sides.'},
+{title:'Four-week launch checklist',detail:'Week 1: set up Google Business Profile and Meta Business Suite. Week 2: shoot the videos and design the posts. Week 3: launch the ads. Week 4: review the numbers and cut what does not work.'}]};
+
+const form=$('#brief');
+const get=()=>{const o={};KEYS.forEach(k=>o[k]=form.elements[k].value.trim());return o};
+const set=o=>KEYS.forEach(k=>form.elements[k].value=o[k]||'');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const txt=v=>typeof v==='string'?v:(v==null?'':String(v));
+const arr=v=>Array.isArray(v)?v:[];
+function norm(o){o=o||{};const p=o.fourP||{},c=o.fourC||{},s=o.swot||{},a=o.exampleAd||{};
+return{fourP:{product:txt(p.product),price:txt(p.price),place:txt(p.place),promotion:txt(p.promotion)},
+fourC:{customer:txt(c.customer),cost:txt(c.cost),convenience:txt(c.convenience),communication:txt(c.communication)},
+swot:{strengths:arr(s.strengths).map(txt),weaknesses:arr(s.weaknesses).map(txt),opportunities:arr(s.opportunities).map(txt),threats:arr(s.threats).map(txt)},
+exampleAd:{platform:txt(a.platform),headline:txt(a.headline),body:txt(a.body),cta:txt(a.cta),visual:txt(a.visual)},
+scripts:arr(o.scripts).map(x=>({format:txt(x&&x.format),title:txt(x&&x.title),script:txt(x&&x.script)})),
+createTools:arr(o.createTools).map(x=>({name:txt(x&&x.name),use:txt(x&&x.use)})),
+publishPlatforms:arr(o.publishPlatforms).map(x=>({name:txt(x&&x.name),use:txt(x&&x.use)})),
+tips:arr(o.tips).map(x=>({title:txt(x&&x.title),detail:txt(x&&x.detail)}))}}
+
+let isExample=true;
+function render(b,o){
+  $('#outName').textContent=b.name||'Your business';
+  $('#outLine').textContent=[b.industry,b.location].filter(Boolean).join(' · ')+(b.goal?` — goal: ${b.goal}`:'');
+  const ex=isExample?'<p class="sample">Sample results for the example business.</p>':'';
+  const P=[['P','Product',o.fourP.product],['P','Price',o.fourP.price],['P','Place',o.fourP.place],['P','Promotion',o.fourP.promotion]];
+  const C=[['C','Customer',o.fourC.customer],['C','Cost',o.fourC.cost],['C','Convenience',o.fourC.convenience],['C','Communication',o.fourC.communication]];
+  const cards=(l,cls)=>`<div class="grid ${cls}">${l.map(([k,t,d])=>`<div class="card"><h3><span class="ltr">${k}</span>${t}</h3><p>${esc(d)}</p></div>`).join('')}</div>`;
+  $('#p-mix').innerHTML=`<h2 class="sec">The 4 P’s</h2><p class="sub">Your offer, from the business side.</p>${cards(P,'p')}
+  <h2 class="sec">The 4 C’s</h2><p class="sub">The same offer, seen through your customer’s eyes.</p>${cards(C,'c')}${ex}`;
+  const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('#p-swot').innerHTML=`<h2 class="sec">SWOT analysis</h2><p class="sub">Inside the business (S, W) and outside it (O, T).</p><div class="swot">
+  <div class="q qs"><h3>Strengths</h3><small>Internal · helpful</small>${li(o.swot.strengths)}</div>
+  <div class="q qw"><h3>Weaknesses</h3><small>Internal · harmful</small>${li(o.swot.weaknesses)}</div>
+  <div class="q qo"><h3>Opportunities</h3><small>External · helpful</small>${li(o.swot.opportunities)}</div>
+  <div class="q qt"><h3>Threats</h3><small>External · harmful</small>${li(o.swot.threats)}</div></div>${ex}`;
+  const a=o.exampleAd;
+  $('#p-ads').innerHTML=`<h2 class="sec">Example advertisement</h2><p class="sub">${esc(a.platform||'Social ad')} — a ready-to-adapt mock-up.</p>
+  <div class="adwrap"><div class="ad"><div class="adh"><i></i><div>${esc(b.name||'Your brand')}<br><span>Sponsored</span></div></div>
+  <div class="adv"><b>${esc(a.headline)}</b></div><div class="adb"><p>${esc(a.body)}</p><span class="cta">${esc(a.cta)}</span></div></div>
+  <dl class="dl"><dt>Headline</dt><dd>${esc(a.headline)}</dd><dt>Body copy</dt><dd>${esc(a.body)}</dd><dt>Call to action</dt><dd>${esc(a.cta)}</dd><dt>Visual direction</dt><dd>${esc(a.visual)}</dd></dl></div>
+  <h2 class="sec">Ad scripts</h2><p class="sub">Three formats you can produce this week.</p>
+  ${o.scripts.map((s,i)=>`<div class="script"><div class="shead"><span class="fmt">${esc(s.format)}</span><h3>${esc(s.title)}</h3><button type="button" class="copy" data-i="${i}">Copy</button></div><pre>${esc(s.script)}</pre></div>`).join('')}
+  <div class="tools"><div class="card"><h3>Create your ads with</h3><ul class="tl">${o.createTools.map(t=>`<li><b>${esc(t.name)}</b><span>${esc(t.use)}</span></li>`).join('')}</ul></div>
+  <div class="card"><h3>Publish them on</h3><ul class="tl">${o.publishPlatforms.map(t=>`<li><b>${esc(t.name)}</b><span>${esc(t.use)}</span></li>`).join('')}</ul></div></div>${ex}`;
+  $('#p-tips').innerHTML=`<h2 class="sec">Launch plan &amp; tips</h2><p class="sub">Practical next steps to get your campaign live.</p>
+  <ol class="steps">${o.tips.map(t=>`<li><div><b>${esc(t.title)}</b>${esc(t.detail)}</div></li>`).join('')}</ol>${ex}`;
+  $('#p-ads').querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+    const s=o.scripts[+btn.dataset.i];try{await navigator.clipboard.writeText(s.title+'\n'+s.script);btn.textContent='Copied'}catch(e){btn.textContent='Select text to copy'}
+    setTimeout(()=>btn.textContent='Copy',1800)}));
+}
+
+function template(b){
+  const n=b.name||'Your business',aud=b.audience||'your target customers',usp=b.usp||'what makes you different',pr=b.products||'your products and services';
+  return norm({fourP:{product:`${pr}. Package the offer around ${usp}.`,price:`${b.price||'Set a clear price range'} — compare it with ${b.comp||'competitors'} and explain the value at that price.`,place:`Sell where ${aud} already are: an online store or booking page plus ${b.location||'your local area'}.`,promotion:`Short videos and social posts that prove ${usp}, plus a first-purchase offer.`},
+  fourC:{customer:`${aud} — focus on the problem they want solved, not only on the product.`,cost:'Total cost to the customer includes time, effort and risk; reduce them with clear info, reviews and easy returns or trials.',convenience:'Make buying take as few steps as possible: mobile-friendly checkout, clear contact options, fast replies.',communication:'Talk with customers, not at them: answer comments, run polls, share behind-the-scenes stories.'},
+  swot:{strengths:[usp],weaknesses:['New brand with low awareness',b.budget?`Limited budget (${b.budget})`:'Limited marketing budget'],opportunities:['Social media lets small brands reach local audiences cheaply','Partnerships with complementary local businesses'],threats:[b.comp?`Competition from ${b.comp}`:'Established competitors','Changing customer spending']},
+  exampleAd:{platform:'Instagram feed ad',headline:`${n}: made for ${aud.split(/[,.:]/)[0]}`,body:`${usp}. Discover ${pr.split(/[,.]/)[0]} today.`,cta:'Learn more',visual:'One clear product shot on a bold brand-colour background, logo in a corner.'},
+  scripts:[{format:'Short-form video · 20 s',title:'Problem → solution',script:`[0–3 s] HOOK: Show the problem your customer faces.\n[3–12 s] Show ${n} solving it.\n[12–20 s] CTA: “${usp.split(/[;.]/)[0]}. Link in bio.”`},{format:'Social post',title:'Meet us',script:`Image: the team or product.\nCaption: Hi, we’re ${n}! ${b.desc||''} Comment “info” to learn more.`},{format:'Radio / audio ad · 30 s',title:'Simple spot',script:`NARRATOR: “Looking for ${pr.split(/[,.]/)[0].toLowerCase()}? ${n} — ${usp.split(/[;.]/)[0]}. Find us ${b.location?'in '+b.location:'online'} today.”`}],
+  createTools:[{name:'Canva',use:'Posts, stories and simple ad layouts'},{name:'CapCut',use:'Short videos with captions'}],
+  publishPlatforms:[{name:'Instagram & Facebook (Meta Ads Manager)',use:'Targeted local ads'},{name:'TikTok',use:'Organic reach with short videos'},{name:'Google Business Profile',use:'Get found on Maps and collect reviews'}],
+  tips:[{title:'Start small and test',detail:'Run 2–3 ad versions with a small daily budget and keep the best one.'},{title:'Set one measurable goal',detail:b.goal||'Pick one number to track, such as sign-ups or sales per week.'},{title:'Post consistently',detail:'Three posts a week beats ten posts once.'}]});
+}
+
+const samplerP=(window.claude&&typeof claude.use==='function')?claude.use('sample').catch(()=>null):Promise.resolve(null);
+const status=(h,err)=>{const s=$('#status');s.innerHTML=h;s.classList.toggle('err',!!err)};
+
+function prompt(b){
+  const lines=KEYS.map(k=>`${k}: ${b[k]||'(not given)'}`).join('\n');
+  return `You are PSCreative, a senior marketing strategist and creative director helping a beginner. Using the business brief below, write a practical, specific marketing strategy and ads. Be concrete to THIS business (use its name, audience, prices, location), plain-spoken, no jargon. Recommend only real, widely available tools and platforms. Do not invent reviews, statistics or awards. Write in the same language as the brief.
+
+BRIEF
+${lines}
+
+Return ONLY JSON with exactly this shape:
+{"fourP":{"product":"2-3 sentences","price":"...","place":"...","promotion":"..."},
+"fourC":{"customer":"2-3 sentences","cost":"...","convenience":"...","communication":"..."},
+"swot":{"strengths":["4 short points"],"weaknesses":["4"],"opportunities":["4"],"threats":["4"]},
+"exampleAd":{"platform":"where it runs","headline":"max 8 words","body":"1-2 sentences","cta":"button text","visual":"what the image or video shows"},
+"scripts":[{"format":"Short-form video · 20 s","title":"...","script":"timed lines separated by \\n"},{"format":"Social post","title":"...","script":"..."},{"format":"Radio / audio ad · 30 s","title":"...","script":"..."}],
+"createTools":[{"name":"tool","use":"what to make with it"}],
+"publishPlatforms":[{"name":"platform","use":"how to use it for this business"}],
+"tips":[{"title":"short action","detail":"1-2 sentences"}]}
+Give 4 createTools, 4 publishPlatforms and 5-6 tips (the last one a 4-week launch checklist).`;
+}
+
+let busy=false;
+async function generate(){
+  if(busy)return;const b=get();
+  if(!b.name||!(b.desc||b.products)){status('Add at least a business name and a description or products.',true);return}
+  busy=true;$('#go').disabled=true;status('<span class="spin"></span>Building your strategy and ads… this takes about 20–40 seconds.');
+  let s=await Promise.race([samplerP,new Promise(r=>setTimeout(()=>r(null),5000))]);
+  let out=null,msg='';
+  if(s){try{
+      let v=typeof s.json==='function'?await s.json(prompt(b),{modelTier:'default'}):null;
+      if(!v){const r=await s(prompt(b),{modelTier:'default'});const m=r.text.match(/\{[\s\S]*\}/);v=JSON.parse(m?m[0]:r.text)}
+      out=norm(v);if(!out.scripts.length||!out.fourP.product)throw{code:'shape'};
+      msg='Done. Your strategy and ads are ready.';
+    }catch(e){out=null;msg=e&&e.code==='rate_limited'?'The AI is busy right now. Showing a template draft; try again in a minute.':e&&e.code==='not_granted'?'AI access was not allowed, so this is a template draft.':'The AI answer could not be read, so this is a template draft. Try again.'}}
+  else msg='AI generation is not available in this view, so this is a template draft built from your brief.';
+  if(!out)out=template(b);
+  isExample=false;render(b,out);store.set('psc-out-v1',{b,out});$('#stale').classList.remove('on');
+  status(esc(msg),!msg.startsWith('Done'));busy=false;$('#go').disabled=false;
+  if(window.innerWidth<=900)$('.board').scrollIntoView({behavior:'smooth'});
+}
+
+form.addEventListener('submit',e=>{e.preventDefault();generate()});
+form.addEventListener('input',()=>{store.set('psc-brief-v1',get());$('#stale').classList.add('on')});
+$('#loadEx').addEventListener('click',()=>{set(EX);store.set('psc-brief-v1',EX);isExample=true;render(EX,norm(EXOUT));$('#stale').classList.remove('on');$('#briefNote').textContent='Example business loaded. Edit any field or start fresh.';status('')});
+$('#clear').addEventListener('click',()=>{set({});store.set('psc-brief-v1',get());$('#briefNote').textContent='Fill in your business details, then press Generate.';$('#stale').classList.add('on');form.elements.name.focus()});
+
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(i){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1;$('#'+t.getAttribute('aria-controls')).classList.toggle('on',i===j)});try{localStorage.setItem('psc-tab',i)}catch(e){}}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>show(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;show(n);tabs[n].focus();tabs[n].scrollIntoView({block:'nearest',inline:'nearest'})}})});
+
+const savedB=store.get('psc-brief-v1'),savedO=store.get('psc-out-v1');
+if(savedO&&savedO.b&&savedO.out){isExample=false;set(savedB||savedO.b);render(savedO.b,norm(savedO.out));$('#briefNote').textContent='Your last brief and results are restored. Load the example anytime.';
+  if(savedB&&JSON.stringify(savedB)!==JSON.stringify(savedO.b))$('#stale').classList.add('on')}
+else{set(savedB||EX);render(EX,norm(EXOUT));if(savedB&&JSON.stringify(savedB)!==JSON.stringify(EX))$('#stale').classList.add('on')}
+let t0=0;try{t0=+localStorage.getItem('psc-tab')||0}catch(e){}show(Math.min(t0,3));
+}
+</script>
+</body>
+</html>
