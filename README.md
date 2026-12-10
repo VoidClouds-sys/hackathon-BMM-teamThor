@@ -15,7 +15,7 @@ PSCreative is an AI-powered business and marketing assistant.
 - **Second feature:** Creates advertising examples, at least three advertising scripts, promotional ideas, and recommendations for advertising tools.
 
 ## Live link
-https://…
+https://2cbbeacd.htmltourl.app/
 
 ## Built with
 - Claude, Chatgpt.
